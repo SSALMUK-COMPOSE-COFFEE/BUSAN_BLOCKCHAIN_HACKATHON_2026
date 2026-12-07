@@ -85,7 +85,9 @@ Solana를 쓰는 이유는 세 가지입니다. 입금자별 금액을 온체인
 
 ## 실행
 
-백엔드와 프론트엔드를 각각 띄웁니다. 순서와 환경변수는 [backend/README.md](backend/README.md) 3절과 [frontend/README.md](frontend/README.md) 1절에 있습니다. 공개 서비스는 현재 운영하지 않습니다.
+백엔드와 프론트엔드를 각각 띄웁니다. 순서와 환경변수는 [backend/README.md](backend/README.md) 3절과 [frontend/README.md](frontend/README.md) 1절에 있습니다. 
+
+라이브 데모는 [https://daejo.ssalhub.xyz](https://daejo.ssalhub.xyz) 에 있습니다(Solana devnet). API 문서는 [https://daejo.ssalhub.xyz/api/docs](https://daejo.ssalhub.xyz/api/docs) 입니다.
 
 ## 이 프로젝트의 이력
 

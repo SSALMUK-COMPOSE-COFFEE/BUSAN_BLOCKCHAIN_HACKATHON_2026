@@ -9,7 +9,7 @@
 
 |                  |                                                                                                                                                   |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 서비스 | 현재 운영하지 않습니다. 2026년 8월 대회 때 `https://chongdae.hajin.xyz` 로 공개했습니다 |
+| 서비스 | [https://daejo.ssalhub.xyz](https://daejo.ssalhub.xyz) (Solana devnet, 2026-12-08부터). 2026년 8월 대회 때의 `https://chongdae.hajin.xyz` 는 운영하지 않습니다 |
 | API 문서 (Swagger) | 로컬 기동 후 `http://localhost:8090/docs` |
 | 인프라 | 로컬 Docker Compose. 8월 대회 때는 Google Cloud(Cloud Run · Cloud SQL · Cloud Storage · Secret Manager)에 배포했고, 매니페스트는 `deploy/cloudrun/`에 남아 있습니다 |
 | 체인 | Solana **devnet** (주문 자금, AI 심사비 기본 레일) · Solana **mainnet** (`AI_RAIL=gateway`일 때 x402 AI 심사비) |

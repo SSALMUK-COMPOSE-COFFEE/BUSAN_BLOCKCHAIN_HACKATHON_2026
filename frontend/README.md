@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| 서비스 | 현재 운영하지 않습니다. 2026년 8월 대회 때 `https://chongdae.hajin.xyz` 로 공개했습니다 |
+| 서비스 | [https://daejo.ssalhub.xyz](https://daejo.ssalhub.xyz) (Solana devnet, 2026-12-08부터). 2026년 8월 대회 때의 `https://chongdae.hajin.xyz` 는 운영하지 않습니다 |
 | 스택 | React 19 · Vite 7 · TypeScript 5.8 · Tailwind CSS v4 · React Router 7 |
 | 배포 | nginx 정적 서빙 컨테이너. 8월 대회 때는 Google Cloud Run + 글로벌 HTTPS 로드밸런서에 올렸습니다 |
 
@@ -43,7 +43,11 @@ EOF
 npm run dev
 ```
 
-`http://localhost:8090`은 `backend/`의 docker compose 기준 포트입니다. 아래 예시들의 `https://chongdae.hajin.xyz/api`는 8월 대회 때 쓰던 주소이며 지금은 응답하지 않습니다. 배포할 주소로 바꿔 쓰세요.
+`http://localhost:8090`은 `backend/`의 docker compose 기준 포트입니다. 아래 예시들의 `https://chongdae.hajin.xyz/api`는 8월 대회 때 쓰던 주소이며 지금은 응답하지 않습니다. 배포할 주소로 바꿔 쓰세요. 현재 라이브 데모(`https://daejo.ssalhub.xyz`)는 `docker-compose.live.yml`로 띄웁니다. 웹 컨테이너가 화면을 서빙하고 `/api/`를 백엔드 `api` 컨테이너로 넘깁니다(`nginx.live.conf`). 백엔드 compose가 먼저 떠 있어야 합니다.
+
+```bash
+docker compose -f docker-compose.live.yml up -d --build
+```
 
 > real 모드에서 **지갑 연결·선금 결제에는 Phantom 등 Solana 지갑 확장이 필요**합니다. 주문 생성은 지갑 연결이 선행돼야 하고, 선금 입금은 devnet USDC가 있어야 실제로 확정됩니다.
 
