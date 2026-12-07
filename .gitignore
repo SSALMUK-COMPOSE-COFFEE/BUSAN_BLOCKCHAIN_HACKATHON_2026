@@ -1,0 +1,9 @@
+/docs/
+
+.env
+.env.*
+!.env.example
+
+.claude/
+.orca/
+.DS_Store
