@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 KEYS="${DEMO_KEYS_DIR:-$HOME/.keys/chongdae}"
 FAN="$KEYS/demo/fan.json"
 
-[ -f "$FAN" ] || { echo "기여자 키페어가 없습니다: $FAN" >&2; exit 1; }
+[ -f "$FAN" ] || { echo "바이어 키페어가 없습니다: $FAN" >&2; exit 1; }
 
 SERVICE_TOKEN=$(grep '^SERVICE_TOKEN=' .env | cut -d= -f2-)
 
