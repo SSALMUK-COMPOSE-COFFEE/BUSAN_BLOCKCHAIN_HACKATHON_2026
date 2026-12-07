@@ -5,7 +5,7 @@ from sqlmodel import select
 from app.models import Campaign, Micropay, Proof, ProofType, Vendor
 
 RULE_MODEL = "rule-based"
-BUDGET_EXHAUSTED = "이 캠페인의 AI 심사 예산이 소진되었습니다."
+BUDGET_EXHAUSTED = "이 주문의 AI 심사 예산이 소진되었습니다."
 
 _charged = case(
     (Micropay.settled == True, Micropay.amount),  # noqa: E712
@@ -85,7 +85,7 @@ async def violations(
         and vendor.category != campaign.category
         and vendor.category not in categories
     ):
-        found.append(f"벤더 카테고리 '{vendor.category}'는 캠페인 정책에 없는 카테고리입니다.")
+        found.append(f"수출자 카테고리 '{vendor.category}'는 주문 정책에 없는 카테고리입니다.")
         return found
 
     limits = categories.get(vendor.category) or {}

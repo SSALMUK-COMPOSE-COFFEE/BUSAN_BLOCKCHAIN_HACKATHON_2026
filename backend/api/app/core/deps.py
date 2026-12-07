@@ -84,14 +84,14 @@ async def get_vendor(
     x_vendor_key: Annotated[str | None, Header()] = None,
 ) -> Vendor:
     if not x_vendor_key:
-        raise HTTPException(status_code=401, detail="벤더 인증이 필요합니다.")
+        raise HTTPException(status_code=401, detail="수출자 인증이 필요합니다.")
 
     result = await session.exec(
         select(Vendor).where(Vendor.api_key_hash == security.hash_api_key(x_vendor_key))
     )
     vendor = result.first()
     if vendor is None:
-        raise HTTPException(status_code=401, detail="벤더 인증이 필요합니다.")
+        raise HTTPException(status_code=401, detail="수출자 인증이 필요합니다.")
     return vendor
 
 

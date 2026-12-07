@@ -23,12 +23,12 @@ from app.schemas.payment import (
 
 router = APIRouter(prefix="/payment", tags=["payment"])
 
-CAMPAIGN_NOT_FOUND = "존재하지 않는 캠페인입니다."
-CAMPAIGN_CLOSED = "이미 마감된 캠페인입니다."
+CAMPAIGN_NOT_FOUND = "존재하지 않는 주문입니다."
+CAMPAIGN_CLOSED = "이미 마감된 주문입니다."
 REFERENCE_NOT_FOUND = "존재하지 않는 결제 요청입니다."
-TIER_NOT_FOUND = "존재하지 않는 티어입니다."
-TIER_SOLD_OUT = "품절된 티어입니다."
-AMOUNT_REQUIRED = "금액 또는 티어를 지정해야 합니다."
+TIER_NOT_FOUND = "존재하지 않는 주문 품목입니다."
+TIER_SOLD_OUT = "발주 한도가 찬 주문 품목입니다."
+AMOUNT_REQUIRED = "금액 또는 주문 품목을 지정해야 합니다."
 TX_VERIFY_FAILED = "트랜잭션 검증에 실패했습니다."
 ALREADY_PROCESSED = "이미 처리된 트랜잭션입니다."
 

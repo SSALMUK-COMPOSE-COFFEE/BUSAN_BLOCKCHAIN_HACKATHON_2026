@@ -18,8 +18,8 @@ from app.schemas.settlement import ReleaseRequest
 
 router = APIRouter(prefix="/settlement", tags=["settlement"])
 
-CAMPAIGN_NOT_FOUND = "존재하지 않는 캠페인입니다."
-PROOF_NOT_FOUND = "존재하지 않는 증빙입니다."
+CAMPAIGN_NOT_FOUND = "존재하지 않는 주문입니다."
+PROOF_NOT_FOUND = "존재하지 않는 선적 서류입니다."
 REFUND_NOT_ALLOWED = "환불할 수 없는 상태입니다."
 
 

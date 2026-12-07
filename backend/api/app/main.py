@@ -31,7 +31,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="팬덤 총대 에이전트 API",
+    title="대조 (Daejo) 선적 증빙 에스크로 API",
     version=settings.app_version,
     lifespan=lifespan,
     root_path=settings.root_path,

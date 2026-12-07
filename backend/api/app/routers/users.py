@@ -15,7 +15,7 @@ from app.schemas.user import UpdateProfileRequest
 router = APIRouter(prefix="/users", tags=["users"])
 
 USER_NOT_FOUND = "존재하지 않는 유저입니다."
-CAMPAIGN_IN_PROGRESS = "진행 중인 캠페인이 있어 탈퇴할 수 없습니다."
+CAMPAIGN_IN_PROGRESS = "진행 중인 주문이 있어 탈퇴할 수 없습니다."
 
 
 @router.get("/me")

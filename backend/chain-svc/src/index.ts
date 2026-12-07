@@ -139,7 +139,7 @@ app.post("/pay/tx", async (c) => {
     body.account
   );
   const usdc = (Number(body.amount) / 1_000_000).toLocaleString("en-US");
-  return c.json({ transaction, message: `${PAY_LABEL} — ${usdc} USDC 기여` });
+  return c.json({ transaction, message: `${PAY_LABEL} — ${usdc} USDC 선금 입금` });
 });
 
 const ReferenceQuery = z.object({
@@ -221,7 +221,7 @@ app.post("/tx/micropay", async (c) => {
 
 const AiGenerateBody = z.object({
   model: z.string(),
-  request: z.record(z.unknown()),
+  request: z.record(z.string(), z.unknown()),
 });
 
 app.post("/ai/generate", async (c) => {

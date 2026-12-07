@@ -9,7 +9,7 @@ export const AGENT_AUTHORITY_KEYPAIR =
 
 export const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL ?? "https://chongdae.hajin.xyz";
 
-export const PAY_LABEL = process.env.PAY_LABEL ?? "팬덤 총대 에이전트";
+export const PAY_LABEL = process.env.PAY_LABEL ?? "대조 선적 증빙 에스크로";
 
 export const PAYSH_TREASURY = process.env.PAYSH_TREASURY ?? "";
 

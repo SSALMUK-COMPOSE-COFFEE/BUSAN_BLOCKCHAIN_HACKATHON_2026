@@ -9,11 +9,11 @@ from app.schemas.vendor import RegisterVendorRequest, SubmitQuoteRequest
 
 router = APIRouter(prefix="/vendor", tags=["vendor"])
 
-VENDOR_EXISTS = "이미 등록된 벤더입니다."
-VENDOR_NOT_FOUND = "존재하지 않는 벤더입니다."
-NOT_ALLOWLISTED = "allowlist에 등재되지 않은 벤더입니다."
-CAMPAIGN_NOT_FOUND = "존재하지 않는 캠페인입니다."
-CAMPAIGN_CLOSED = "이미 마감된 캠페인입니다."
+VENDOR_EXISTS = "이미 등록된 수출자입니다."
+VENDOR_NOT_FOUND = "존재하지 않는 수출자입니다."
+NOT_ALLOWLISTED = "allowlist에 등재되지 않은 수출자입니다."
+CAMPAIGN_NOT_FOUND = "존재하지 않는 주문입니다."
+CAMPAIGN_CLOSED = "이미 마감된 주문입니다."
 
 
 def _vendor_body(vendor: Vendor) -> dict:
@@ -94,7 +94,7 @@ async def submit_quote(
     vendor_id: int, body: SubmitQuoteRequest, vendor: CurrentVendor, session: SessionDep
 ) -> dict:
     if vendor.id != vendor_id:
-        raise HTTPException(status_code=401, detail="벤더 인증이 필요합니다.")
+        raise HTTPException(status_code=401, detail="수출자 인증이 필요합니다.")
     if not vendor.allowlisted:
         raise HTTPException(status_code=403, detail=NOT_ALLOWLISTED)
     storage.validate_file_url(body.file_url)

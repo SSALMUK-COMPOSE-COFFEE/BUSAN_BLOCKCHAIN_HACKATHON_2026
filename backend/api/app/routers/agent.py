@@ -20,11 +20,11 @@ from app.schemas.agent import AuditRequest, EvaluatePolicyRequest
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
-CAMPAIGN_NOT_FOUND = "존재하지 않는 캠페인입니다."
-PROOF_NOT_FOUND = "존재하지 않는 증빙입니다."
-NOT_OWNER = "해당 캠페인의 총대만 요청할 수 있습니다."
-NOT_QUOTE = "영수증 증빙은 정책 심사 대상이 아닙니다. 사후 감사(/agent/audit)로 검증됩니다."
-ALREADY_RELEASED = "이미 집행된 증빙은 다시 심사할 수 없습니다."
+CAMPAIGN_NOT_FOUND = "존재하지 않는 주문입니다."
+PROOF_NOT_FOUND = "존재하지 않는 선적 서류입니다."
+NOT_OWNER = "해당 주문의 개설자만 요청할 수 있습니다."
+NOT_QUOTE = "영수증은 서류 심사 대상이 아닙니다. 사후 감사(/agent/audit)로 검증됩니다."
+ALREADY_RELEASED = "이미 집행된 선적 서류는 다시 심사할 수 없습니다."
 
 
 @router.post("/policy/evaluate")
@@ -89,9 +89,9 @@ async def evaluate_policy(
     tiers = [
         {
             "이름": tier.title,
-            "가격": gemini.amount(tier.price),
+            "단가": gemini.amount(tier.price),
             "구성품": tier.items,
-            "판매수": tier.sold_count,
+            "발주_수량": tier.sold_count,
             "한정수량": tier.limit,
         }
         for tier in tier_rows.all()
@@ -101,13 +101,13 @@ async def evaluate_policy(
         campaign={
             "제목": campaign.title,
             "카테고리": campaign.category,
-            "목표금액": gemini.amount(campaign.goal_amount),
-            "모금액": gemini.amount(campaign.raised_amount),
+            "최소_주문액": gemini.amount(campaign.goal_amount),
+            "선금_예치액": gemini.amount(campaign.raised_amount),
             "집행액": gemini.amount(campaign.released_amount),
             "마감": campaign.deadline.isoformat(),
             "상태": campaign.status,
             "정책": campaign.policy,
-            "총대_지갑": campaign.authority_wallet,
+            "주문_개설자_지갑": campaign.authority_wallet,
         },
         vendor={
             "이름": vendor.name if vendor else None,
@@ -139,7 +139,7 @@ async def evaluate_policy(
     try:
         if ai_payment.get("rail") == "gateway":
             receipt = await paysh.x402_receipt(
-                session, settings.gemini_model, ai_payment, campaign.id
+                session, settings.ai_model, ai_payment, campaign.id
             )
             micropay_result = {
                 "paid": True,
@@ -153,7 +153,7 @@ async def evaluate_policy(
             }
         else:
             micropay = await paysh.micropay(
-                session, settings.gemini_model, settings.paysh_gemini_cost, campaign.id
+                session, settings.ai_model, settings.paysh_gemini_cost, campaign.id
             )
             micropay_result = {
                 "paid": True,
@@ -175,7 +175,7 @@ async def evaluate_policy(
         decision=decision.decision,
         required_amount=decision.required_amount,
         reasons=decision.reasons,
-        model=settings.gemini_model,
+        model=settings.ai_model,
         read_file=document is not None,
     )
 
@@ -187,7 +187,7 @@ async def evaluate_policy(
         "requiredAmount": decision.required_amount,
         "reasons": decision.reasons,
         "readFile": document is not None,
-        "model": settings.gemini_model,
+        "model": settings.ai_model,
         "micropay": micropay_result,
         "aiPayment": ai_payment,
         "execution": await _execute(session, campaign, vendor, proof) if approved else None,
@@ -340,7 +340,7 @@ async def audit(body: AuditRequest, caller: AgentCaller, session: SessionDep) ->
                 [f"집행 {len(released)}건 전수 감사 — 영수증 대조 이상 없음"]
                 if passed
                 else [item["reason"] for item in flagged]
-                + [f"벤더 {sorted(blocked_vendors)} allowlist 차단"]
+                + [f"수출자 {sorted(blocked_vendors)} allowlist 차단"]
             ),
             model="rule-based",
         )

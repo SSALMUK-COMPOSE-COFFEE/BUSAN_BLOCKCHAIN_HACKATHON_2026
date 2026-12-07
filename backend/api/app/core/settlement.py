@@ -17,14 +17,14 @@ from app.models import (
     utcnow,
 )
 
-NOT_ALLOWLISTED = "검증되지 않은 지출이거나 allowlist 벤더가 아닙니다."
-NOT_QUOTE = "견적 증빙만 집행할 수 있습니다."
-VENDOR_MISMATCH = "증빙을 제출한 벤더에게만 집행할 수 있습니다."
-AMOUNT_MISMATCH = "집행 금액은 승인된 증빙 금액과 같아야 합니다."
-ALREADY_RELEASED = "이미 지급된 증빙입니다."
-NOT_EXECUTING = "집행 가능한 상태의 캠페인이 아닙니다."
+NOT_ALLOWLISTED = "검증되지 않은 지급 요청이거나 allowlist 수출자가 아닙니다."
+NOT_QUOTE = "선적 서류로만 집행할 수 있습니다."
+VENDOR_MISMATCH = "선적 서류를 제출한 수출자에게만 집행할 수 있습니다."
+AMOUNT_MISMATCH = "집행 금액은 승인된 선적 서류 금액과 같아야 합니다."
+ALREADY_RELEASED = "이미 지급된 선적 서류입니다."
+NOT_EXECUTING = "집행 가능한 상태의 주문이 아닙니다."
 INSUFFICIENT = "에스크로 잔액이 부족합니다."
-SELF_DEALING = "총대 지갑과 동일한 벤더에게는 집행할 수 없습니다."
+SELF_DEALING = "주문 개설자 지갑과 동일한 수출자에게는 집행할 수 없습니다."
 
 ONCHAIN_STATUS = {
     "Funding": CampaignStatus.FUNDING,
@@ -123,7 +123,7 @@ async def release(
                 decision=AgentDecisionType.APPROVE,
                 required_amount=0,
                 reasons=[
-                    f"승인된 증빙 {proof.id}에 대해 벤더 {vendor.name}에게 {amount} raw units 집행",
+                    f"승인된 선적 서류 {proof.id}에 대해 수출자 {vendor.name}에게 {amount} raw units 집행",
                     f"트랜잭션 {result['signature']}",
                 ],
                 model="onchain",

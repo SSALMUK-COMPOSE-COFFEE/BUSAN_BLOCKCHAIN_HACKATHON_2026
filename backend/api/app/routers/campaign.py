@@ -25,18 +25,18 @@ from app.schemas.campaign import (
 
 router = APIRouter(prefix="/campaign", tags=["campaign"])
 
-WALLET_REQUIRED = "캠페인을 생성하려면 지갑을 먼저 연결해야 합니다."
+WALLET_REQUIRED = "주문을 개설하려면 지갑을 먼저 연결해야 합니다."
 DEADLINE_PASSED = "마감일은 현재 시각보다 이후여야 합니다."
-CAMPAIGN_NOT_FOUND = "존재하지 않는 캠페인입니다."
-NOT_OWNER = "해당 캠페인의 총대만 마감할 수 있습니다."
-ALREADY_CLOSED = "이미 마감된 캠페인입니다."
+CAMPAIGN_NOT_FOUND = "존재하지 않는 주문입니다."
+NOT_OWNER = "해당 주문의 개설자만 마감할 수 있습니다."
+ALREADY_CLOSED = "이미 마감된 주문입니다."
 BAD_QUERY = "잘못된 요청입니다."
 NOT_EDITABLE = "수정 권한이 없습니다."
-ALREADY_FUNDED = "이미 모금이 시작된 캠페인입니다."
+ALREADY_FUNDED = "이미 선금 예치가 시작된 주문입니다."
 DEADLINE_EXTEND = "마감일은 앞당기는 것만 가능합니다."
 
 MAX_ACTIVE_CAMPAIGNS = 10
-TOO_MANY_CAMPAIGNS = f"진행 중인 캠페인은 최대 {MAX_ACTIVE_CAMPAIGNS}개까지 만들 수 있습니다."
+TOO_MANY_CAMPAIGNS = f"진행 중인 주문은 최대 {MAX_ACTIVE_CAMPAIGNS}개까지 만들 수 있습니다."
 
 
 def _to_utc(value: datetime) -> datetime:
@@ -182,7 +182,7 @@ async def update_campaign(
     session.add(campaign)
     await session.commit()
 
-    return {"message": "캠페인이 수정되었습니다."}
+    return {"message": "주문이 수정되었습니다."}
 
 
 @router.get("/{campaign_id}/status")

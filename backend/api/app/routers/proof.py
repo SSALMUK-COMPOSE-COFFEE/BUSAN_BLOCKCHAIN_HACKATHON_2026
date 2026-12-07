@@ -8,9 +8,9 @@ from app.schemas.proof import SubmitReceiptRequest
 
 router = APIRouter(prefix="/proof", tags=["proof"])
 
-CAMPAIGN_NOT_FOUND = "존재하지 않는 캠페인입니다."
-PROOF_NOT_FOUND = "존재하지 않는 증빙입니다."
-NOT_ALLOWLISTED = "allowlist에 등재되지 않은 벤더입니다."
+CAMPAIGN_NOT_FOUND = "존재하지 않는 주문입니다."
+PROOF_NOT_FOUND = "존재하지 않는 선적 서류입니다."
+NOT_ALLOWLISTED = "allowlist에 등재되지 않은 수출자입니다."
 
 
 @router.post("/upload", status_code=201)
