@@ -3,10 +3,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import type { CampaignPolicy, CategoryPolicy } from '../api'
 import { toRawUnits } from '../lib/format'
-import { Card, ErrorNote } from '../components/ui'
+import { Card, ErrorNote, buttonPrimaryClass, inputClass } from '../components/ui'
 import { useAuth } from '../store/auth'
 
-const categories = ['생일카페', '지하철광고', '전광판', '서포트', '기타']
+const categories = ['화장품', '식품', '의료용품', '생활용품', '기타']
 
 export default function CampaignCreatePage() {
   const { user } = useAuth()
@@ -57,7 +57,7 @@ export default function CampaignCreatePage() {
       })
       navigate(`/campaign/${result.id}`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '캠페인 생성에 실패했습니다.')
+      setError(err instanceof Error ? err.message : '주문 개설에 실패했습니다.')
     } finally {
       setSubmitting(false)
     }
@@ -66,78 +66,86 @@ export default function CampaignCreatePage() {
   if (!user) return null
 
   return (
-    <div className="mx-auto max-w-lg space-y-6">
-      <div>
-        <Link to="/dashboard" className="text-sm text-mute hover:text-ink">
+    <div className="mx-auto max-w-xl space-y-6">
+      <div className="space-y-1.5">
+        <Link to="/dashboard" className="inline-flex items-center text-sm font-medium text-mute transition-colors hover:text-ink">
           ← 대시보드
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">새 캠페인</h1>
-        <p className="mt-1 text-sm text-mute">
+        <h1 className="pt-1 text-2xl font-bold tracking-tight text-ink">새 주문</h1>
+        <p className="text-sm text-mute">
           생성과 동시에 온체인 escrow가 만들어지고, 에이전트 크루가 정책을 넘겨받습니다
         </p>
       </div>
 
       {error && <ErrorNote message={error} />}
 
-      <Card className="p-6">
+      <Card className="p-5 sm:p-6">
         <form onSubmit={handleSubmit} className="space-y-5">
           <label className="block">
-            <span className="text-sm font-medium text-mute">캠페인 제목</span>
+            <span className="text-sm font-medium text-ink">주문명</span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="아이돌 OO 생일카페"
-              className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
+              placeholder="선크림 50ml 2,000개 (호치민행)"
+              className={`${inputClass} mt-1.5`}
             />
           </label>
 
-          <label className="block">
-            <span className="text-sm font-medium text-mute">카테고리</span>
-            <div className="mt-1.5 flex flex-wrap gap-2">
-              {categories.map((c) => (
-                <button
-                  type="button"
-                  key={c}
-                  onClick={() => setCategory(c)}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                    category === c ? 'bg-primary text-white' : 'bg-raised text-mute hover:text-ink'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
+          <div>
+            <span className="text-sm font-medium text-ink">카테고리</span>
+            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="카테고리 선택">
+              {categories.map((c) => {
+                const active = category === c
+                return (
+                  <button
+                    type="button"
+                    key={c}
+                    onClick={() => setCategory(c)}
+                    aria-pressed={active}
+                    className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                      active
+                        ? 'border-ink bg-ink text-white'
+                        : 'border-line-strong bg-surface text-mute hover:bg-raised hover:text-ink'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                )
+              })}
             </div>
-          </label>
+          </div>
 
-          <label className="block">
-            <span className="text-sm font-medium text-mute">목표 금액 (USDC)</span>
-            <input
-              type="number"
-              min="1"
-              step="any"
-              value={goal}
-              onChange={(e) => setGoal(e.target.value)}
-              placeholder="30000"
-              className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
-            />
-          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-sm font-medium text-ink">목표 금액 (USDC)</span>
+              <input
+                type="number"
+                min="1"
+                step="any"
+                value={goal}
+                onChange={(e) => setGoal(e.target.value)}
+                placeholder="30000"
+                className={`${inputClass} mt-1.5 tabular-nums`}
+              />
+            </label>
 
-          <label className="block">
-            <span className="text-sm font-medium text-mute">마감일</span>
-            <input
-              type="datetime-local"
-              value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
-              className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2 [color-scheme:dark]"
-            />
-          </label>
+            <label className="block">
+              <span className="text-sm font-medium text-ink">마감일</span>
+              <input
+                type="datetime-local"
+                value={deadline}
+                onChange={(e) => setDeadline(e.target.value)}
+                className={`${inputClass} mt-1.5 tabular-nums [color-scheme:light]`}
+              />
+            </label>
+          </div>
 
-          <fieldset className="rounded-xl border border-line p-4">
-            <legend className="px-1 text-sm font-medium text-mute">집행 정책 (선택)</legend>
-            <p className="text-xs text-faint">
+          <fieldset className="rounded-lg border border-line bg-raised/60 p-4 sm:p-5">
+            <legend className="px-1 text-sm font-semibold text-ink">집행 정책 (선택)</legend>
+            <p className="text-xs leading-relaxed text-mute">
               에이전트가 이 한도를 넘는 지출을 자동 거절합니다 — {category} 카테고리에 적용
             </p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
               <label className="block">
                 <span className="text-xs font-medium text-mute">단가 한도 (USDC)</span>
                 <input
@@ -147,7 +155,7 @@ export default function CampaignCreatePage() {
                   value={maxUnitPrice}
                   onChange={(e) => setMaxUnitPrice(e.target.value)}
                   placeholder="12000"
-                  className="mt-1 w-full rounded-xl bg-raised px-3 py-2 text-sm outline-none ring-primary/60 transition-shadow focus:ring-2"
+                  className={`${inputClass} mt-1 py-2 tabular-nums`}
                 />
               </label>
               <label className="block">
@@ -159,7 +167,7 @@ export default function CampaignCreatePage() {
                   value={maxTotal}
                   onChange={(e) => setMaxTotal(e.target.value)}
                   placeholder="28000"
-                  className="mt-1 w-full rounded-xl bg-raised px-3 py-2 text-sm outline-none ring-primary/60 transition-shadow focus:ring-2"
+                  className={`${inputClass} mt-1 py-2 tabular-nums`}
                 />
               </label>
               <label className="block">
@@ -168,8 +176,8 @@ export default function CampaignCreatePage() {
                   value={unitLabel}
                   onChange={(e) => setUnitLabel(e.target.value)}
                   maxLength={30}
-                  placeholder="2주 1면"
-                  className="mt-1 w-full rounded-xl bg-raised px-3 py-2 text-sm outline-none ring-primary/60 transition-shadow focus:ring-2"
+                  placeholder="1개"
+                  className={`${inputClass} mt-1 py-2`}
                 />
               </label>
               <label className="block">
@@ -181,27 +189,23 @@ export default function CampaignCreatePage() {
                   value={aiReviewBudget}
                   onChange={(e) => setAiReviewBudget(e.target.value)}
                   placeholder="20"
-                  className="mt-1 w-full rounded-xl bg-raised px-3 py-2 text-sm outline-none ring-primary/60 transition-shadow focus:ring-2"
+                  className={`${inputClass} mt-1 py-2 tabular-nums`}
                 />
               </label>
             </div>
-            <label className="mt-3 flex items-center gap-2 text-sm text-mute">
+            <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={allowSurplusScaling}
                 onChange={(e) => setAllowSurplusScaling(e.target.checked)}
-                className="h-4 w-4 accent-primary"
+                className="h-4 w-4 rounded border-line-strong accent-primary"
               />
-              초과 모금 시 한도를 모금 비율만큼 확대 허용
+              <span>초과 예치 시 한도를 예치 비율만큼 확대 허용</span>
             </label>
           </fieldset>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-xl bg-primary py-3 font-semibold text-white transition-colors hover:bg-primary-deep disabled:opacity-50"
-          >
-            {submitting ? 'escrow 생성 중…' : '캠페인 만들기'}
+          <button type="submit" disabled={submitting} className={`${buttonPrimaryClass} w-full py-3`}>
+            {submitting ? 'escrow 생성 중…' : '주문 개설하기'}
           </button>
         </form>
       </Card>

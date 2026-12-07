@@ -3,7 +3,15 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import type { CampaignSummary, Vendor } from '../api'
 import { formatUsdc, toRawUnits } from '../lib/format'
-import { Card, ErrorNote, Spinner } from '../components/ui'
+import {
+  Card,
+  ErrorNote,
+  NoticeBanner,
+  Spinner,
+  buttonPrimaryClass,
+  inputClass,
+  statusLabel,
+} from '../components/ui'
 
 const KEY_STORAGE = 'chongdae.vendor.key'
 const ID_STORAGE = 'chongdae.vendor.id'
@@ -101,11 +109,11 @@ export default function VendorConsolePage() {
     e.preventDefault()
     setResult(null)
     if (!apiKey.trim() || !vendorId) {
-      setError('벤더 API 키와 벤더를 선택해주세요.')
+      setError('수출자 API 키와 수출자를 선택해주세요.')
       return
     }
     if (!campaignId) {
-      setError('캠페인을 선택해주세요.')
+      setError('주문을 선택해주세요.')
       return
     }
     const items = rows
@@ -120,7 +128,7 @@ export default function VendorConsolePage() {
       return
     }
     if (!file) {
-      setError(proofType === 'quote' ? '견적서 파일을 첨부해주세요.' : '영수증 파일을 첨부해주세요.')
+      setError(proofType === 'quote' ? '선적 서류 파일을 첨부해주세요.' : '영수증 파일을 첨부해주세요.')
       return
     }
     setError(null)
@@ -151,48 +159,48 @@ export default function VendorConsolePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <Link to="/vendors" className="text-sm text-mute hover:text-ink">
-          ← 벤더 목록
+      <div className="space-y-1.5">
+        <Link to="/vendors" className="inline-flex items-center text-sm font-medium text-mute transition-colors hover:text-ink">
+          ← 수출자 목록
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">벤더 콘솔</h1>
-        <p className="mt-1 text-sm text-mute">
-          견적서·영수증을 제출하면 AI 에이전트가 캠페인 정책과 대조해 심사합니다
+        <h1 className="pt-1 text-2xl font-bold tracking-tight text-ink">수출자 콘솔</h1>
+        <p className="text-sm text-mute">
+          선적 서류(상업송장·운송장)나 영수증을 제출하면 AI 에이전트가 주문 정책과 대조해 심사합니다
         </p>
       </div>
 
       {error && <ErrorNote message={error} />}
 
       {result && (
-        <Card className="border-accent/40 p-5">
-          <p className="text-sm font-semibold text-accent">
-            {result.type === 'quote' ? '견적서' : '영수증'} 제출 완료 — 증빙 #{result.proofId} (검토중)
+        <div className="space-y-1">
+          <NoticeBanner
+            message={`${result.type === 'quote' ? '선적 서류' : '영수증'} 제출 완료 — 서류 #${result.proofId} (검토중)`}
+          />
+          <p className="px-1 text-xs text-mute">
+            심사 결과는 주문 상세의 판단 로그에서 확인할 수 있습니다.
           </p>
-          <p className="mt-1 text-xs text-mute">
-            심사 결과는 캠페인 상세의 판단 로그에서 확인할 수 있습니다.
-          </p>
-        </Card>
+        </div>
       )}
 
-      <Card className="p-6">
-        <h2 className="font-semibold">인증</h2>
+      <Card className="p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-ink">인증</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="text-sm font-medium text-mute">벤더 API 키</span>
+            <span className="text-sm font-medium text-ink">수출자 API 키</span>
             <input
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="등록 시 발급된 키"
-              className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 font-mono text-sm outline-none ring-primary/60 transition-shadow focus:ring-2"
+              className={`${inputClass} mt-1.5 font-mono`}
             />
           </label>
           <label className="block">
-            <span className="text-sm font-medium text-mute">벤더</span>
+            <span className="text-sm font-medium text-ink">수출자</span>
             <select
               value={vendorId}
               onChange={(e) => setVendorId(e.target.value)}
-              className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
+              className={`${inputClass} mt-1.5`}
             >
               <option value="">선택</option>
               {vendors.map((v) => (
@@ -206,48 +214,52 @@ export default function VendorConsolePage() {
         </div>
       </Card>
 
-      <Card className="p-6">
+      <Card className="p-5 sm:p-6">
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="flex gap-2">
-            {(['quote', 'receipt'] as const).map((t) => (
-              <button
-                type="button"
-                key={t}
-                onClick={() => setProofType(t)}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                  proofType === t ? 'bg-primary text-white' : 'bg-raised text-mute hover:text-ink'
-                }`}
-              >
-                {t === 'quote' ? '견적서' : '영수증'}
-              </button>
-            ))}
+          <div className="inline-flex rounded-control border border-line bg-raised p-1">
+            {(['quote', 'receipt'] as const).map((t) => {
+              const active = proofType === t
+              return (
+                <button
+                  type="button"
+                  key={t}
+                  onClick={() => setProofType(t)}
+                  aria-pressed={active}
+                  className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+                    active ? 'bg-surface text-ink shadow-card font-semibold' : 'text-mute hover:text-ink'
+                  }`}
+                >
+                  {t === 'quote' ? '선적 서류' : '영수증'}
+                </button>
+              )
+            })}
           </div>
 
           <label className="block">
-            <span className="text-sm font-medium text-mute">캠페인</span>
+            <span className="text-sm font-medium text-ink">주문</span>
             <select
               value={campaignId}
               onChange={(e) => setCampaignId(e.target.value)}
-              className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
+              className={`${inputClass} mt-1.5`}
             >
               {campaigns.map((c) => (
                 <option key={c.id} value={c.id}>
-                  #{c.id} {c.title} ({c.status})
+                  #{c.id} {c.title} ({statusLabel(c.status)})
                 </option>
               ))}
             </select>
           </label>
 
           <div>
-            <span className="text-sm font-medium text-mute">항목</span>
-            <div className="mt-1.5 space-y-2">
+            <span className="text-sm font-medium text-ink">항목</span>
+            <div className="mt-2 space-y-2.5">
               {rows.map((row, i) => (
-                <div key={i} className="flex gap-2">
+                <div key={i} className="grid grid-cols-[1fr_5rem_auto] gap-2 sm:flex sm:items-center">
                   <input
                     value={row.name}
                     onChange={(e) => updateRow(i, { name: e.target.value })}
                     placeholder="항목명"
-                    className="min-w-0 flex-1 rounded-xl bg-raised px-3 py-2 text-sm outline-none ring-primary/60 transition-shadow focus:ring-2"
+                    className={`${inputClass} col-span-3 py-2 sm:col-span-1 sm:min-w-0 sm:flex-1`}
                   />
                   <input
                     type="number"
@@ -256,7 +268,7 @@ export default function VendorConsolePage() {
                     value={row.unitPrice}
                     onChange={(e) => updateRow(i, { unitPrice: e.target.value })}
                     placeholder="단가(USDC)"
-                    className="w-28 rounded-xl bg-raised px-3 py-2 text-sm outline-none ring-primary/60 transition-shadow focus:ring-2"
+                    className={`${inputClass} py-2 tabular-nums sm:w-32`}
                   />
                   <input
                     type="number"
@@ -264,53 +276,49 @@ export default function VendorConsolePage() {
                     value={row.quantity}
                     onChange={(e) => updateRow(i, { quantity: e.target.value })}
                     placeholder="수량"
-                    className="w-16 rounded-xl bg-raised px-3 py-2 text-sm outline-none ring-primary/60 transition-shadow focus:ring-2"
+                    className={`${inputClass} py-2 tabular-nums sm:w-20`}
                   />
                   <button
                     type="button"
                     onClick={() => setRows((prev) => (prev.length > 1 ? prev.filter((_, j) => j !== i) : prev))}
-                    className="rounded-xl bg-raised px-3 text-sm text-faint transition-colors hover:text-danger"
+                    className="rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-faint transition-colors hover:border-danger/40 hover:bg-danger-soft hover:text-danger"
                   >
                     ✕
                   </button>
                 </div>
               ))}
             </div>
-            <div className="mt-2 flex items-center justify-between">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
               <button
                 type="button"
                 onClick={() => setRows((prev) => [...prev, { ...emptyRow }])}
-                className="text-sm font-medium text-primary hover:underline"
+                className="text-sm font-semibold text-primary underline-offset-2 hover:underline"
               >
                 + 항목 추가
               </button>
-              <span className="text-sm text-mute">
-                총액 <span className="font-semibold text-ink">{formatUsdc(totalRaw)}</span>
+              <span className="text-sm text-mute tabular-nums">
+                총액 <span className="ml-1 text-base font-bold text-ink">{formatUsdc(totalRaw)}</span>
               </span>
             </div>
           </div>
 
           <label className="block">
-            <span className="text-sm font-medium text-mute">
-              {proofType === 'quote' ? '견적서 파일' : '영수증 파일'} (PDF·PNG·JPG·WebP, 12MB 이하)
+            <span className="text-sm font-medium text-ink">
+              {proofType === 'quote' ? '선적 서류 파일' : '영수증 파일'} (PDF·PNG·JPG·WebP, 12MB 이하)
             </span>
             <input
               type="file"
               accept={ACCEPTED}
               onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
-              className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 text-sm text-mute file:mr-3 file:rounded-lg file:border-0 file:bg-line file:px-3 file:py-1.5 file:text-sm file:text-ink"
+              className="mt-1.5 w-full rounded-control border border-dashed border-line-strong bg-raised/60 px-3.5 py-2.5 text-sm text-mute file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-line-strong file:bg-surface file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink hover:border-primary/50"
             />
-            <span className="mt-1 block text-xs text-faint">
+            <span className="mt-1.5 block text-xs text-faint">
               Gemini가 파일을 직접 읽고 신고 금액과 대조합니다 — 구조화 데이터만으로는 심사되지 않습니다
             </span>
           </label>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-xl bg-primary py-3 font-semibold text-white transition-colors hover:bg-primary-deep disabled:opacity-50"
-          >
-            {submitting ? '업로드 · 제출 중…' : proofType === 'quote' ? '견적서 제출' : '영수증 제출'}
+          <button type="submit" disabled={submitting} className={`${buttonPrimaryClass} w-full py-3`}>
+            {submitting ? '업로드 · 제출 중…' : proofType === 'quote' ? '선적 서류 제출' : '영수증 제출'}
           </button>
         </form>
       </Card>

@@ -55,11 +55,11 @@ let nextTierId = 10
 
 const policies: Record<number, CampaignPolicy> = {
   1: {
-    categories: { 생일카페: { maxUnitPrice: 12_000 * USDC, maxTotal: 28_000 * USDC, unitLabel: '1주 대관' } },
+    categories: { 화장품: { maxUnitPrice: 6 * USDC, maxTotal: 12_000 * USDC, unitLabel: '1개' } },
     aiReviewBudget: 20 * USDC,
   },
   2: {
-    categories: { 지하철광고: { maxUnitPrice: 45_000 * USDC, maxTotal: 48_000 * USDC, unitLabel: '2주 1면' } },
+    categories: { 식품: { maxUnitPrice: 20 * USDC, maxTotal: 9_000 * USDC, unitLabel: '1박스' } },
     allowSurplusScaling: true,
     aiReviewBudget: 30 * USDC,
   },
@@ -68,60 +68,60 @@ const policies: Record<number, CampaignPolicy> = {
 const campaigns: MockCampaign[] = [
   {
     id: 1,
-    title: '아이돌 OO 생일카페',
-    category: '생일카페',
-    goalAmount: 30_000 * USDC,
-    raisedAmount: 12_000 * USDC,
+    title: '선크림 50ml 2,000개 (호치민행 · 부산항 선적)',
+    category: '화장품',
+    goalAmount: 12_000 * USDC,
+    raisedAmount: 4_800 * USDC,
     deadline: isoDaysFromNow(19),
     status: '모금중',
     escrowPda: 'Es1kQzX7hV9pTnR4uW2mJcYbA8dF6gHsLoPeMiN3vKua',
     policy: policies[1],
     ownerId: 1,
-    contributorCount: 400,
+    contributorCount: 3,
     releasedAmount: 0,
     refundedAmount: 0,
   },
   {
     id: 2,
-    title: 'OO 데뷔 5주년 지하철 광고',
-    category: '지하철광고',
-    goalAmount: 50_000 * USDC,
-    raisedAmount: 50_000 * USDC,
+    title: '조미김 500박스 (방콕행)',
+    category: '식품',
+    goalAmount: 9_000 * USDC,
+    raisedAmount: 9_000 * USDC,
     deadline: isoDaysAgo(2),
     status: '집행중',
     escrowPda: 'Es2rTn8kWm4XvBqJ5cYdA7fG9hLsPuoeNiM6zKxaQpVb',
     policy: policies[2],
     ownerId: 1,
-    contributorCount: 812,
-    releasedAmount: 21_000 * USDC,
+    contributorCount: 2,
+    releasedAmount: 4_500 * USDC,
     refundedAmount: 0,
   },
   {
     id: 3,
-    title: 'OO 콘서트 서포트 쌀화환',
-    category: '서포트',
+    title: '일회용 니트릴 장갑 400박스 (다낭행)',
+    category: '의료용품',
     goalAmount: 8_000 * USDC,
     raisedAmount: 3_100 * USDC,
     deadline: isoDaysAgo(1),
     status: '환불중',
     escrowPda: 'Es3mVu6jXp2YwCqK4dZeB8gH1iLtRnofPjN7aKybSqWc',
     ownerId: 9,
-    contributorCount: 96,
+    contributorCount: 2,
     releasedAmount: 0,
     refundedAmount: 1_200 * USDC,
   },
   {
     id: 4,
-    title: 'OO 팬미팅 응원 전광판',
-    category: '전광판',
-    goalAmount: 15_000 * USDC,
-    raisedAmount: 15_000 * USDC,
+    title: '컵떡볶이 1,200개 (쿠알라룸푸르행)',
+    category: '식품',
+    goalAmount: 6_000 * USDC,
+    raisedAmount: 6_000 * USDC,
     deadline: isoDaysAgo(30),
     status: '종료',
     escrowPda: 'Es4pWv5iYq3ZxDrL6eAfC9hJ2kMuSnogQkP8bLzcTrXd',
     ownerId: 9,
-    contributorCount: 233,
-    releasedAmount: 15_000 * USDC,
+    contributorCount: 1,
+    releasedAmount: 6_000 * USDC,
     refundedAmount: 0,
   },
 ]
@@ -130,19 +130,16 @@ const contributionsByCampaign = new Map<number, Contribution[]>([
   [
     1,
     [
-      { userId: 21, name: '별빛총총', amount: 30 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(0.2) },
-      { userId: 22, name: 'ooo_fan', amount: 100 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(0.6) },
-      { userId: 23, name: '민지언니', amount: 50 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(1.1) },
-      { userId: 24, name: '데이지', amount: 30 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(1.4) },
-      { userId: 25, name: 'sunny', amount: 20 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(2.3) },
-      { userId: 26, name: '한강뷰', amount: 300 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(3.0) },
+      { userId: 21, name: '호치민 바이어 A', amount: 2_400 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(0.2) },
+      { userId: 22, name: '하노이 바이어 B', amount: 1_200 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(1.1) },
+      { userId: 23, name: '다낭 바이어 C', amount: 1_200 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(3.0) },
     ],
   ],
   [
     2,
     [
-      { userId: 1, name: '총대님', amount: 200 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(4) },
-      { userId: 32, name: '역삼동주민', amount: 60 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(5) },
+      { userId: 1, name: '데모 수출대행', amount: 3_000 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(4) },
+      { userId: 32, name: '방콕 바이어 D', amount: 6_000 * USDC, txSignature: fakeBase58(88), createdAt: isoDaysAgo(5) },
     ],
   ],
 ])
@@ -154,17 +151,17 @@ interface MockVendor extends Vendor {
 const vendors: MockVendor[] = [
   {
     id: 7,
-    name: 'OO광고기획',
-    category: '지하철광고',
+    name: '샘플푸드',
+    category: '식품',
     walletAddress: fakeBase58(44),
-    contact: 'ad@example.com',
+    contact: 'export@example.com',
     allowlisted: true,
     apiKey: 'mock-vendor-key-7',
   },
   {
     id: 8,
-    name: '지하철미디어랩',
-    category: '지하철광고',
+    name: '예시식품무역',
+    category: '식품',
     walletAddress: fakeBase58(44),
     contact: null,
     allowlisted: true,
@@ -172,8 +169,8 @@ const vendors: MockVendor[] = [
   },
   {
     id: 12,
-    name: '카페모먼트',
-    category: '생일카페',
+    name: '데모코스메틱',
+    category: '화장품',
     walletAddress: fakeBase58(44),
     contact: '010-0000-0000',
     allowlisted: true,
@@ -191,11 +188,9 @@ const proofs: MockProof[] = [
     campaignId: 2,
     type: 'quote',
     vendorId: 7,
-    vendorName: 'OO광고기획',
-    amount: 42_000 * USDC,
-    items: [
-      { name: '2호선 강남역 스크린도어 2주', unitPrice: 21_000 * USDC, quantity: 2 },
-    ],
+    vendorName: '샘플푸드',
+    amount: 9_000 * USDC,
+    items: [{ name: '조미김 16봉입 1박스', unitPrice: 18 * USDC, quantity: 500 }],
     status: '승인',
     fileUrl: 'https://storage.example.com/quotes/34.pdf',
     releaseTx: fakeBase58(88),
@@ -206,9 +201,9 @@ const proofs: MockProof[] = [
     campaignId: 2,
     type: 'quote',
     vendorId: 8,
-    vendorName: '지하철미디어랩',
-    amount: 47_500 * USDC,
-    items: [{ name: '2호선 홍대입구역 조명광고 2주', unitPrice: 47_500 * USDC, quantity: 1 }],
+    vendorName: '예시식품무역',
+    amount: 9_600 * USDC,
+    items: [{ name: '조미김 16봉입 1박스', unitPrice: 19.2 * USDC, quantity: 500 }],
     status: '거절',
     fileUrl: 'https://storage.example.com/quotes/35.pdf',
     releaseTx: null,
@@ -219,9 +214,9 @@ const proofs: MockProof[] = [
     campaignId: 2,
     type: 'receipt',
     vendorId: 7,
-    vendorName: 'OO광고기획',
-    amount: 21_000 * USDC,
-    items: [{ name: '1차 집행분 정산', unitPrice: 21_000 * USDC, quantity: 1 }],
+    vendorName: '샘플푸드',
+    amount: 4_500 * USDC,
+    items: [{ name: '1차 선적분 250박스 대금', unitPrice: 4_500 * USDC, quantity: 1 }],
     status: '검토중',
     fileUrl: 'https://storage.example.com/receipts/41.pdf',
     releaseTx: null,
@@ -232,11 +227,11 @@ const proofs: MockProof[] = [
     campaignId: 1,
     type: 'quote',
     vendorId: 12,
-    vendorName: '카페모먼트',
-    amount: 9_800 * USDC,
+    vendorName: '데모코스메틱',
+    amount: 4_320 * USDC,
     items: [
-      { name: '카페 대관 1주', unitPrice: 8_000 * USDC, quantity: 1 },
-      { name: '컵홀더 제작 1,000개', unitPrice: 1_800 * USDC, quantity: 1 },
+      { name: '선크림 50ml (1차 선적분)', unitPrice: 5 * USDC, quantity: 800 },
+      { name: '영문 라벨 부착', unitPrice: 0.4 * USDC, quantity: 800 },
     ],
     status: '검토중',
     fileUrl: 'https://storage.example.com/quotes/51.pdf',
@@ -249,9 +244,9 @@ const tiersByCampaign = new Map<number, Tier[]>([
   [
     1,
     [
-      { tierId: 1, title: '기본 응원', price: 10 * USDC, items: ['포토카드 1종'], limit: null, soldCount: 180, remaining: null },
-      { tierId: 2, title: '컵홀더 세트', price: 30 * USDC, items: ['포토카드 1종', '컵홀더 2종'], limit: 300, soldCount: 141, remaining: 159 },
-      { tierId: 3, title: '스페셜 키트', price: 100 * USDC, items: ['포토카드 풀세트', '컵홀더 2종', '아크릴 스탠드'], limit: 50, soldCount: 22, remaining: 28 },
+      { tierId: 1, title: '선크림 50ml 1카톤', price: 240 * USDC, items: ['선크림 50ml 48개'], limit: null, soldCount: 0, remaining: null },
+      { tierId: 2, title: '선크림 50ml 5카톤', price: 1_200 * USDC, items: ['선크림 50ml 240개', '영문 라벨 부착'], limit: 6, soldCount: 2, remaining: 4 },
+      { tierId: 3, title: '선크림 50ml 10카톤', price: 2_400 * USDC, items: ['선크림 50ml 480개', '영문 라벨 부착', '수출용 외박스 포장'], limit: 3, soldCount: 1, remaining: 2 },
     ],
   ],
 ])
@@ -279,21 +274,21 @@ const decisionsByCampaign = new Map<number, AgentDecision[]>([
         agent: 'orchestrator',
         action: 'policy-check',
         result: 'info',
-        reason: '모금률 40% — 목표 미달, 집행 보류 유지',
+        reason: '예치율 40% — 목표 미달, 집행 보류 유지',
       },
       {
         at: isoDaysAgo(0.8),
         agent: 'verify-audit',
         action: 'verify',
         result: 'approve',
-        reason: '카페모먼트 견적서 항목·단가가 정책 한도 이내',
+        reason: '데모코스메틱 선적 서류 품목·단가가 정책 한도 이내',
       },
       {
         at: isoDaysAgo(1.2),
         agent: 'vendor-negotiation',
         action: 'negotiate',
         result: 'info',
-        reason: '카페모먼트에 대관료 5% 조정 제안 발송 (A2A)',
+        reason: '데모코스메틱에 라벨 부착 단가 5% 조정 제안 발송 (A2A)',
       },
     ],
   ],
@@ -305,7 +300,7 @@ const decisionsByCampaign = new Map<number, AgentDecision[]>([
         agent: 'settlement-refund',
         action: 'release',
         result: 'execute',
-        reason: '1차 집행 21,000 USDC → OO광고기획 (allowlist 확인)',
+        reason: '1차 집행 4,500 USDC → 샘플푸드 (allowlist 확인)',
       },
       {
         at: isoDaysAgo(1.5),
@@ -319,7 +314,7 @@ const decisionsByCampaign = new Map<number, AgentDecision[]>([
         agent: 'vendor-negotiation',
         action: 'negotiate',
         result: 'approve',
-        reason: '최종 견적 42,000 USDC 합의 — 목표 단가 이내',
+        reason: '공급 조건 9,000 USDC 합의 — 단가 한도 이내',
       },
       {
         at: isoDaysAgo(2.2),
@@ -338,14 +333,14 @@ const decisionsByCampaign = new Map<number, AgentDecision[]>([
         agent: 'settlement-refund',
         action: 'refund',
         result: 'execute',
-        reason: '목표 미달 마감 — 기여 96건 비율 환불 배치 시작',
+        reason: '목표 미달 마감 — 선금 2건 비율 환불 배치 시작',
       },
       {
         at: isoDaysAgo(1.0),
         agent: 'orchestrator',
         action: 'policy-check',
         result: 'reject',
-        reason: '모금률 38.75% — 집행 불가, 환불 전환',
+        reason: '예치율 38.75% — 집행 불가, 환불 전환',
       },
     ],
   ],
@@ -358,11 +353,11 @@ interface MockAccount extends User {
 const accounts: MockAccount[] = [
   {
     id: 1,
-    name: '총대님',
+    name: '데모 수출대행',
     email: 'fan@example.com',
     password: 'thisispassword',
     walletAddress: null,
-    bio: '팬덤 프로젝트 총대 3년차',
+    bio: '동남아 화장품·식품 소량 수출 대행',
     avatarUrl: null,
   },
 ]
@@ -374,7 +369,7 @@ const certificatesByUser = new Map<number, Certificate[]>([
       {
         mintAddress: fakeBase58(44),
         campaignId: 4,
-        campaignTitle: 'OO 팬미팅 응원 전광판',
+        campaignTitle: '컵떡볶이 1,200개 (쿠알라룸푸르행)',
         imageUrl: null,
         issuedAt: isoDaysAgo(28),
       },
@@ -413,7 +408,7 @@ function toPublicUser(account: MockAccount): User {
 
 function findCampaign(id: number): MockCampaign {
   const campaign = campaigns.find((c) => c.id === id)
-  if (!campaign) throw new ApiError(404, '존재하지 않는 캠페인입니다.')
+  if (!campaign) throw new ApiError(404, '존재하지 않는 주문입니다.')
   return campaign
 }
 
@@ -426,8 +421,8 @@ function findAccount(): MockAccount {
 
 function findVendorByKey(apiKey: string): MockVendor {
   const vendor = vendors.find((v) => v.apiKey === apiKey)
-  if (!vendor) throw new ApiError(401, '유효하지 않은 벤더 키입니다.')
-  if (!vendor.allowlisted) throw new ApiError(403, 'allowlist에 등재되지 않은 벤더입니다.')
+  if (!vendor) throw new ApiError(401, '유효하지 않은 수출자 키입니다.')
+  if (!vendor.allowlisted) throw new ApiError(403, 'allowlist에 등재되지 않은 수출자입니다.')
   return vendor
 }
 
@@ -561,7 +556,7 @@ export const mockApi: ApiClient = {
     await delay()
     const account = findAccount()
     if (campaigns.some((c) => c.ownerId === account.id && c.status !== '종료')) {
-      throw new ApiError(409, '진행 중인 캠페인이 있어 탈퇴할 수 없습니다.')
+      throw new ApiError(409, '진행 중인 주문이 있어 탈퇴할 수 없습니다.')
     }
     accounts.splice(accounts.indexOf(account), 1)
     currentUser = null
@@ -651,7 +646,7 @@ export const mockApi: ApiClient = {
       agent: 'orchestrator',
       action: 'campaign-created',
       result: 'info',
-      reason: 'escrow PDA 생성 완료 — 정책 로드, 모금 감시 시작',
+      reason: 'escrow PDA 생성 완료 — 정책 로드, 선금 예치 감시 시작',
     })
     return { id: campaign.id, escrowPda: campaign.escrowPda, status: campaign.status }
   },
@@ -662,7 +657,7 @@ export const mockApi: ApiClient = {
     const campaign = findCampaign(id)
     if (campaign.ownerId !== currentUser.id) throw new ApiError(403, '수정 권한이 없습니다.')
     if (campaign.status !== '모금중' || campaign.raisedAmount > 0) {
-      throw new ApiError(409, '이미 모금이 시작된 캠페인입니다.')
+      throw new ApiError(409, '이미 선금 예치가 시작된 주문입니다.')
     }
     if (input.deadline !== undefined) {
       if (new Date(input.deadline).getTime() > new Date(campaign.deadline).getTime()) {
@@ -678,7 +673,7 @@ export const mockApi: ApiClient = {
     await delay(600)
     if (!currentUser) throw new ApiError(401, '로그인이 필요합니다.')
     const campaign = findCampaign(id)
-    if (campaign.status !== '모금중') throw new ApiError(409, '이미 마감된 캠페인입니다.')
+    if (campaign.status !== '모금중') throw new ApiError(409, '이미 마감된 주문입니다.')
     const goalReached = campaign.raisedAmount >= campaign.goalAmount
     if (goalReached) campaign.status = '집행중'
     else if (campaign.contributorCount > 0) campaign.status = '환불중'
@@ -706,7 +701,7 @@ export const mockApi: ApiClient = {
     if (!currentUser) throw new ApiError(401, '로그인이 필요합니다.')
     const campaign = findCampaign(campaignId)
     if (campaign.ownerId !== currentUser.id) throw new ApiError(403, '수정 권한이 없습니다.')
-    if (campaign.status !== '모금중') throw new ApiError(409, '이미 마감된 캠페인입니다.')
+    if (campaign.status !== '모금중') throw new ApiError(409, '이미 마감된 주문입니다.')
     const tier: Tier = {
       tierId: nextTierId,
       title: input.title,
@@ -727,15 +722,15 @@ export const mockApi: ApiClient = {
   async createPayQr(campaignId, amount, tierId) {
     await delay(400)
     const campaign = findCampaign(campaignId)
-    if (campaign.status !== '모금중') throw new ApiError(409, '이미 마감된 캠페인입니다.')
+    if (campaign.status !== '모금중') throw new ApiError(409, '이미 마감된 주문입니다.')
     let payAmount = amount ?? 0
     if (tierId !== undefined) {
       const tier = (tiersByCampaign.get(campaignId) ?? []).find((t) => t.tierId === tierId)
-      if (!tier) throw new ApiError(400, '존재하지 않는 티어입니다.')
-      if (tier.remaining !== null && tier.remaining <= 0) throw new ApiError(409, '품절된 티어입니다.')
+      if (!tier) throw new ApiError(400, '존재하지 않는 품목입니다.')
+      if (tier.remaining !== null && tier.remaining <= 0) throw new ApiError(409, '품절된 품목입니다.')
       payAmount = tier.price
     }
-    if (payAmount <= 0) throw new ApiError(400, '금액 또는 티어를 지정해야 합니다.')
+    if (payAmount <= 0) throw new ApiError(400, '금액 또는 품목을 지정해야 합니다.')
     const reference = fakeBase58(44)
     payments.set(reference, { reference, campaignId, amount: payAmount, tierId, polls: 0, recorded: false })
     return {
@@ -809,7 +804,7 @@ export const mockApi: ApiClient = {
   async registerVendor(input) {
     await delay(400)
     if (vendors.some((v) => v.walletAddress === input.walletAddress)) {
-      throw new ApiError(409, '이미 등록된 벤더입니다.')
+      throw new ApiError(409, '이미 등록된 수출자입니다.')
     }
     const vendor: MockVendor = {
       id: nextVendorId,
@@ -828,7 +823,7 @@ export const mockApi: ApiClient = {
   async getProof(proofId) {
     await delay()
     const proof = proofs.find((p) => p.proofId === proofId)
-    if (!proof) throw new ApiError(404, '존재하지 않는 증빙입니다.')
+    if (!proof) throw new ApiError(404, '존재하지 않는 서류입니다.')
     return proof
   },
 
@@ -874,11 +869,11 @@ export const mockApi: ApiClient = {
     await delay(2500)
     if (!currentUser) throw new ApiError(401, '로그인이 필요합니다.')
     const campaign = findCampaign(campaignId)
-    if (campaign.ownerId !== currentUser.id) throw new ApiError(403, '해당 캠페인의 총대만 요청할 수 있습니다.')
+    if (campaign.ownerId !== currentUser.id) throw new ApiError(403, '해당 주문의 개설자만 요청할 수 있습니다.')
     const proof = proofs.find((p) => p.proofId === proofId && p.campaignId === campaignId)
-    if (!proof) throw new ApiError(404, '존재하지 않는 증빙입니다.')
-    if (proof.type === 'receipt') throw new ApiError(409, '영수증 증빙은 정책 심사 대상이 아닙니다.')
-    if (proof.releaseTx) throw new ApiError(409, '이미 집행된 증빙은 다시 심사할 수 없습니다.')
+    if (!proof) throw new ApiError(404, '존재하지 않는 서류입니다.')
+    if (proof.type === 'receipt') throw new ApiError(409, '영수증은 정책 심사 대상이 아닙니다.')
+    if (proof.releaseTx) throw new ApiError(409, '이미 집행된 서류는 다시 심사할 수 없습니다.')
 
     const remaining = campaign.raisedAmount - campaign.releasedAmount - campaign.refundedAmount
     const withinBalance = proof.amount <= remaining
@@ -888,7 +883,7 @@ export const mockApi: ApiClient = {
 
     proof.status = approve ? '승인' : '거절'
     const reasons = approve
-      ? ['견적 항목·단가가 캠페인 정책 한도 이내', '벤더 allowlist 확인 완료', '에스크로 잔액 내 집행 가능']
+      ? ['선적 서류 품목·단가가 주문 정책 한도 이내', '수출자 allowlist 확인 완료', '에스크로 잔액 내 집행 가능']
       : [
           withinBalance ? '카테고리 총액 한도 초과' : '에스크로 잔액 부족',
           '정책 위반으로 집행 불가',
@@ -912,14 +907,14 @@ export const mockApi: ApiClient = {
         campaign.releasedAmount += proof.amount
         execution = { executed: true, txSignature: proof.releaseTx, releasedAmount: proof.amount }
       } else {
-        execution = { executed: false, reason: '모금 진행 중 — 마감 후 집행됩니다.' }
+        execution = { executed: false, reason: '선금 예치 진행 중 — 마감 후 집행됩니다.' }
       }
     }
 
     pushDecision(campaignId, {
       at: new Date().toISOString(),
       agent: 'verify-audit',
-      action: `증빙 #${proofId}`,
+      action: `서류 #${proofId}`,
       result: approve ? 'approve' : 'reject',
       reason: reasons.join(' · '),
     })
@@ -927,9 +922,9 @@ export const mockApi: ApiClient = {
       pushDecision(campaignId, {
         at: new Date().toISOString(),
         agent: 'settlement-refund',
-        action: `증빙 #${proofId}`,
+        action: `서류 #${proofId}`,
         result: 'execute',
-        reason: `${proof.vendorName ?? '벤더'}에게 집행 완료 (allowlist 확인)`,
+        reason: `${proof.vendorName ?? '수출자'}에게 집행 완료 (allowlist 확인)`,
       })
     }
 
@@ -954,7 +949,7 @@ export const mockApi: ApiClient = {
     await delay(1200)
     if (!currentUser) throw new ApiError(401, '로그인이 필요합니다.')
     const campaign = findCampaign(campaignId)
-    if (campaign.ownerId !== currentUser.id) throw new ApiError(403, '해당 캠페인의 총대만 요청할 수 있습니다.')
+    if (campaign.ownerId !== currentUser.id) throw new ApiError(403, '해당 주문의 개설자만 요청할 수 있습니다.')
     const receipts = proofs.filter((p) => p.campaignId === campaignId && p.type === 'receipt')
     const flagged: { proofId: number; vendorId: number; reason: string }[] = []
     for (const receipt of receipts) {
@@ -968,7 +963,7 @@ export const mockApi: ApiClient = {
       reason:
         flagged.length === 0
           ? `영수증 ${receipts.length}건 전수 대조 — 집행 내역과 전부 일치`
-          : `불일치 ${flagged.length}건 — 해당 벤더 allowlist 차단`,
+          : `불일치 ${flagged.length}건 — 해당 수출자 allowlist 차단`,
     })
     return { passed: flagged.length === 0, flagged, checkedCount: receipts.length }
   },
@@ -1034,9 +1029,9 @@ export const mockApi: ApiClient = {
   async submitQuote(apiKey, vendorId, input) {
     await delay(500)
     const vendor = findVendorByKey(apiKey)
-    if (vendor.id !== vendorId) throw new ApiError(401, '벤더 정보가 일치하지 않습니다.')
+    if (vendor.id !== vendorId) throw new ApiError(401, '수출자 정보가 일치하지 않습니다.')
     const campaign = findCampaign(input.campaignId)
-    if (campaign.status !== '모금중') throw new ApiError(409, '이미 마감된 캠페인입니다.')
+    if (campaign.status !== '모금중') throw new ApiError(409, '이미 마감된 주문입니다.')
     const itemsTotal = input.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0)
     if (itemsTotal !== input.totalAmount) {
       throw new ApiError(400, `신고 총액 ${input.totalAmount}가 항목 합계 ${itemsTotal}와 다릅니다.`)

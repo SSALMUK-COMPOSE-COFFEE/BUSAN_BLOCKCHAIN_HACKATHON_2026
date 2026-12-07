@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import { api } from '../api'
 import type { CampaignDetail, PayQr, Tier } from '../api'
-import { explorerTxUrl, formatUsdc, toRawUnits } from '../lib/format'
-import { Card, ErrorNote, Spinner } from '../components/ui'
+import { formatUsdc, toRawUnits } from '../lib/format'
+import { Card, ErrorNote, Spinner, TxLink, buttonPrimaryClass } from '../components/ui'
 import { useAuth } from '../store/auth'
 
 const presets = [10, 30, 50, 100]
@@ -110,17 +110,20 @@ export default function ContributePage() {
   }
 
   if (!campaign) {
-    return error ? <ErrorNote message={error} /> : <Spinner label="캠페인 불러오는 중" />
+    return error ? <ErrorNote message={error} /> : <Spinner label="주문 불러오는 중" />
   }
 
   return (
     <div className="mx-auto max-w-md space-y-6">
-      <div>
-        <Link to={`/campaign/${campaignId}`} className="text-sm text-mute hover:text-ink">
+      <div className="space-y-1.5">
+        <Link
+          to={`/campaign/${campaignId}`}
+          className="inline-flex items-center text-sm font-medium text-mute transition-colors hover:text-ink"
+        >
           ← {campaign.title}
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">기여하기</h1>
-        <p className="mt-1 text-sm text-mute">
+        <h1 className="pt-1 text-2xl font-bold tracking-tight text-ink">선금 입금</h1>
+        <p className="text-sm text-mute">
           USDC만 있으면 됩니다 — 네트워크 수수료는 서버가 대신 냅니다 (gasless)
         </p>
       </div>
@@ -128,53 +131,62 @@ export default function ContributePage() {
       {error && <ErrorNote message={error} />}
 
       {step === 'amount' && (
-        <Card className="space-y-5 p-6">
+        <Card className="space-y-5 p-5 sm:p-6">
           {tierLoading ? (
-            <Spinner label="티어 불러오는 중" />
+            <Spinner label="품목 불러오는 중" />
           ) : tier ? (
-            <div className="rounded-xl bg-raised p-4">
-              <p className="text-sm font-semibold">{tier.title}</p>
-              <p className="mt-1 text-2xl font-bold text-accent">{formatUsdc(tier.price)}</p>
-              <ul className="mt-2 space-y-1 text-xs text-mute">
+            <div className="rounded-lg border border-line bg-raised/60 p-4">
+              <p className="text-sm font-semibold text-ink">{tier.title}</p>
+              <p className="mt-1 text-2xl font-bold text-ink tabular-nums">{formatUsdc(tier.price)}</p>
+              <ul className="mt-3 space-y-1 border-t border-line pt-2.5 text-xs text-mute">
                 {tier.items.map((item, i) => (
                   <li key={i}>· {item}</li>
                 ))}
               </ul>
               {tier.remaining !== null && (
-                <p className="mt-2 text-xs text-faint">{tier.remaining}개 남음</p>
+                <p className="mt-2.5 text-xs font-medium text-faint tabular-nums">{tier.remaining}개 남음</p>
               )}
             </div>
           ) : (
             <>
               <div className="grid grid-cols-4 gap-2">
-                {presets.map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => setAmount(String(p))}
-                    className={`rounded-xl py-2.5 text-sm font-semibold transition-colors ${
-                      amount === String(p) ? 'bg-primary text-white' : 'bg-raised text-mute hover:text-ink'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
+                {presets.map((p) => {
+                  const active = amount === String(p)
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setAmount(String(p))}
+                      aria-pressed={active}
+                      className={`rounded-control border py-2.5 text-sm font-semibold tabular-nums transition-colors ${
+                        active
+                          ? 'border-ink bg-ink text-white'
+                          : 'border-line-strong bg-surface text-mute hover:bg-raised hover:text-ink'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  )
+                })}
               </div>
-              <div className="flex items-center gap-3 rounded-xl bg-raised px-4 py-3">
+              <div className="flex items-center gap-3 rounded-control border border-line-strong bg-surface px-4 py-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                 <input
                   type="number"
                   min="1"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full bg-transparent text-2xl font-bold outline-none"
+                  className="w-full bg-transparent text-2xl font-bold text-ink tabular-nums outline-none"
                 />
-                <span className="font-semibold text-mute">USDC</span>
+                <span className="rounded-badge bg-raised px-2 py-1 text-xs font-semibold text-mute">
+                  USDC
+                </span>
               </div>
             </>
           )}
           <button
             onClick={startPayment}
             disabled={creating || tierLoading}
-            className="w-full rounded-xl bg-primary py-3 font-semibold text-white transition-colors hover:bg-primary-deep disabled:opacity-50"
+            className={`${buttonPrimaryClass} w-full py-3`}
           >
             {creating ? 'QR 생성 중…' : 'Solana Pay QR 생성'}
           </button>
@@ -183,21 +195,23 @@ export default function ContributePage() {
 
       {step === 'qr' && pay && (
         <Card className="space-y-5 p-6 text-center">
-          <div className="mx-auto w-fit rounded-2xl bg-white p-4">
+          <div className="mx-auto w-fit rounded-xl border border-line bg-white p-4 shadow-card">
             <QRCodeSVG value={pay.url} size={220} level="M" />
           </div>
           <div>
-            <p className="text-lg font-bold">{formatUsdc(pay.amount || payAmountRaw)}</p>
-            {tier && <p className="mt-0.5 text-xs text-mute">{tier.title}</p>}
-            <p className="mt-1 text-sm text-mute">지갑 앱으로 QR을 스캔해주세요</p>
+            <p className="text-2xl font-bold tracking-tight text-ink tabular-nums">
+              {formatUsdc(pay.amount || payAmountRaw)}
+            </p>
+            {tier && <p className="mt-1 text-xs font-medium text-mute">{tier.title}</p>}
+            <p className="mt-1.5 text-sm text-mute">지갑 앱으로 QR을 스캔해주세요</p>
           </div>
-          <div className="flex items-center justify-center gap-2 text-sm text-mute">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-accent" />
+          <div className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-raised px-3.5 py-1.5 text-xs font-medium text-mute">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line-strong border-t-primary" />
             온체인 확정 대기 중
           </div>
           <a
             href={pay.url}
-            className="block text-sm font-medium text-primary hover:underline"
+            className="block text-sm font-semibold text-primary underline-offset-2 hover:underline"
           >
             모바일이라면 지갑 앱으로 바로 열기
           </a>
@@ -205,31 +219,19 @@ export default function ContributePage() {
       )}
 
       {step === 'done' && (
-        <Card className="space-y-4 p-8 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent/15 text-2xl">
+        <Card className="space-y-5 p-6 text-center sm:p-8">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-accent/25 bg-accent-soft text-xl font-bold text-accent">
             ✓
           </div>
           <div>
-            <p className="text-xl font-bold">기여 완료!</p>
-            <p className="mt-1 text-sm text-mute">
-              {formatUsdc(payAmountRaw)}가 에스크로에 안전하게 보관됐습니다
+            <p className="text-xl font-bold tracking-tight text-ink">입금 완료!</p>
+            <p className="mt-1.5 text-sm text-mute tabular-nums">
+              {formatUsdc(payAmountRaw)}가 에스크로에 입금됐습니다
             </p>
           </div>
-          {txSignature && (
-            <a
-              href={explorerTxUrl(txSignature)}
-              target="_blank"
-              rel="noreferrer"
-              className="block break-all rounded-xl bg-raised px-4 py-3 font-mono text-xs text-faint transition-colors hover:text-primary"
-            >
-              {txSignature} ↗
-            </a>
-          )}
-          <Link
-            to={`/campaign/${campaignId}`}
-            className="block rounded-xl bg-primary py-3 font-semibold text-white transition-colors hover:bg-primary-deep"
-          >
-            캠페인으로 돌아가기
+          {txSignature && <TxLink signature={txSignature} full tone="primary" />}
+          <Link to={`/campaign/${campaignId}`} className={`${buttonPrimaryClass} w-full py-3`}>
+            주문으로 돌아가기
           </Link>
         </Card>
       )}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Card, ErrorNote } from '../components/ui'
+import { Card, ErrorNote, buttonPrimaryClass, inputClass } from '../components/ui'
 import { useAuth } from '../store/auth'
 
 export default function SignupPage() {
@@ -31,41 +31,37 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm space-y-6 pt-8">
+    <div className="mx-auto max-w-sm space-y-6 pt-4 sm:pt-8">
       <div className="text-center">
-        <h1 className="text-2xl font-bold">회원가입</h1>
-        <p className="mt-1 text-sm text-mute">팬으로 기여하거나, 총대로 캠페인을 열 수 있어요</p>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">회원가입</h1>
+        <p className="mt-1.5 text-sm text-mute">바이어로 선금을 내거나, 수출 대행으로 주문을 열 수 있어요</p>
       </div>
 
       {error && <ErrorNote message={error} />}
 
       <Card className="p-6">
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="이름 / 닉네임"
-            className="w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
+            className={inputClass}
           />
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="이메일"
-            className="w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
+            className={inputClass}
           />
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="비밀번호 (8자 이상)"
-            className="w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
+            className={inputClass}
           />
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-xl bg-primary py-3 font-semibold text-white transition-colors hover:bg-primary-deep disabled:opacity-50"
-          >
+          <button type="submit" disabled={submitting} className={`${buttonPrimaryClass} w-full py-2.5`}>
             {submitting ? '가입 중…' : '가입하기'}
           </button>
         </form>
@@ -73,7 +69,7 @@ export default function SignupPage() {
 
       <p className="text-center text-sm text-mute">
         이미 계정이 있나요?{' '}
-        <Link to="/login" className="font-medium text-primary hover:underline">
+        <Link to="/login" className="font-semibold text-primary underline-offset-2 hover:underline">
           로그인
         </Link>
       </p>

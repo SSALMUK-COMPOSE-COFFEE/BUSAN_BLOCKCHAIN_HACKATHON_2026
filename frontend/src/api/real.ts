@@ -342,7 +342,7 @@ function toDecision(raw: RawDecision): AgentDecision {
   return {
     at: raw.createdAt,
     agent: raw.role,
-    action: raw.proofId !== null ? `증빙 #${raw.proofId}` : raw.model,
+    action: raw.proofId !== null ? `서류 #${raw.proofId}` : raw.model,
     result: executed ? 'execute' : raw.decision,
     reason: raw.reasons?.join(' · ') ?? '',
   }

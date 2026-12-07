@@ -3,9 +3,17 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import type { RegisterVendorResult, Vendor } from '../api'
 import { shortAddress } from '../lib/format'
-import { Card, EmptyNote, ErrorNote, Spinner } from '../components/ui'
+import {
+  Card,
+  EmptyNote,
+  ErrorNote,
+  Spinner,
+  buttonPrimaryClass,
+  buttonSecondaryClass,
+  inputClass,
+} from '../components/ui'
 
-const categories = ['생일카페', '지하철광고', '전광판', '서포트', '기타']
+const categories = ['화장품', '식품', '의료용품', '생활용품', '기타']
 
 export default function VendorsPage() {
   const [vendors, setVendors] = useState<Vendor[] | null>(null)
@@ -50,7 +58,7 @@ export default function VendorsPage() {
       setShowForm(false)
       await loadVendors()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '벤더 등록에 실패했습니다.')
+      setError(err instanceof Error ? err.message : '수출자 등록에 실패했습니다.')
     } finally {
       setSubmitting(false)
     }
@@ -65,25 +73,19 @@ export default function VendorsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
         <div>
-          <h1 className="text-2xl font-bold">벤더</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">수출자</h1>
           <p className="mt-1 text-sm text-mute">
-            allowlist에 등재된 벤더에게만 에이전트가 집행합니다
+            allowlist에 등재된 수출자에게만 에이전트가 집행합니다
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/vendor/console"
-            className="rounded-xl bg-raised px-4 py-2.5 text-sm font-medium text-mute transition-colors hover:text-ink"
-          >
-            벤더 콘솔
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/vendor/console" className={buttonSecondaryClass}>
+            수출자 콘솔
           </Link>
-          <button
-            onClick={() => setShowForm((v) => !v)}
-            className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-deep"
-          >
-            + 벤더 등록
+          <button onClick={() => setShowForm((v) => !v)} className={buttonPrimaryClass}>
+            + 수출자 등록
           </button>
         </div>
       </div>
@@ -91,50 +93,47 @@ export default function VendorsPage() {
       {error && <ErrorNote message={error} />}
 
       {registered && (
-        <Card className="border-accent/40 p-6">
-          <h2 className="font-semibold text-accent">등록 완료 — API 키를 지금 보관하세요</h2>
+        <Card className="border-accent/30 bg-accent-soft/40 p-5 sm:p-6">
+          <h2 className="text-base font-bold text-accent">등록 완료 — API 키를 지금 보관하세요</h2>
           <p className="mt-1 text-sm text-mute">
-            이 키는 지금 한 번만 표시됩니다. 견적·증빙 제출 시 벤더 콘솔에서 사용합니다.
+            이 키는 지금 한 번만 표시됩니다. 선적 서류 제출 시 수출자 콘솔에서 사용합니다.
           </p>
-          <div className="mt-3 flex items-center gap-2">
-            <code className="flex-1 break-all rounded-xl bg-raised px-4 py-3 font-mono text-sm">
+          <div className="mt-3.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <code className="flex-1 break-all rounded-control border border-line-strong bg-surface px-4 py-2.5 font-mono text-sm text-ink">
               {registered.apiKey}
             </code>
-            <button
-              onClick={copyKey}
-              className="rounded-lg bg-raised px-3 py-2 text-sm text-mute transition-colors hover:text-ink"
-            >
+            <button onClick={copyKey} className={`${buttonSecondaryClass} shrink-0 py-2.5`}>
               {copied ? '✓ 복사됨' : '복사'}
             </button>
           </div>
           {!registered.allowlisted && (
-            <p className="mt-3 text-xs text-warn">
-              아직 allowlist 미등재 상태입니다 — 운영자 승인 후 견적 제출이 가능합니다.
+            <p className="mt-3 text-xs font-medium text-warn">
+              아직 allowlist 미등재 상태입니다 — 운영자 승인 후 선적 서류 제출이 가능합니다.
             </p>
           )}
         </Card>
       )}
 
       {showForm && (
-        <Card className="p-6">
-          <h2 className="font-semibold">벤더 등록</h2>
+        <Card className="p-5 sm:p-6">
+          <h2 className="text-base font-semibold text-ink">수출자 등록</h2>
           <form onSubmit={handleRegister} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-sm font-medium text-mute">업체명</span>
+                <span className="text-sm font-medium text-ink">업체명</span>
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="OO광고기획"
-                  className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
+                  placeholder="OO코스메틱"
+                  className={`${inputClass} mt-1.5`}
                 />
               </label>
               <label className="block">
-                <span className="text-sm font-medium text-mute">카테고리</span>
+                <span className="text-sm font-medium text-ink">카테고리</span>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
+                  className={`${inputClass} mt-1.5`}
                 >
                   {categories.map((c) => (
                     <option key={c} value={c}>
@@ -145,28 +144,24 @@ export default function VendorsPage() {
               </label>
             </div>
             <label className="block">
-              <span className="text-sm font-medium text-mute">USDC 수령 지갑 주소</span>
+              <span className="text-sm font-medium text-ink">USDC 수령 지갑 주소</span>
               <input
                 value={walletAddress}
                 onChange={(e) => setWalletAddress(e.target.value)}
                 placeholder="Solana 지갑 주소 (base58)"
-                className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 font-mono text-sm outline-none ring-primary/60 transition-shadow focus:ring-2"
+                className={`${inputClass} mt-1.5 font-mono`}
               />
             </label>
             <label className="block">
-              <span className="text-sm font-medium text-mute">연락처 (선택)</span>
+              <span className="text-sm font-medium text-ink">연락처 (선택)</span>
               <input
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
                 placeholder="이메일 또는 전화번호"
-                className="mt-1.5 w-full rounded-xl bg-raised px-4 py-2.5 outline-none ring-primary/60 transition-shadow focus:ring-2"
+                className={`${inputClass} mt-1.5`}
               />
             </label>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-deep disabled:opacity-50"
-            >
+            <button type="submit" disabled={submitting} className={buttonPrimaryClass}>
               {submitting ? '등록 중…' : '등록하기'}
             </button>
           </form>
@@ -176,21 +171,25 @@ export default function VendorsPage() {
       {vendors === null ? (
         <Spinner label="불러오는 중" />
       ) : vendors.length === 0 ? (
-        <EmptyNote message="등록된 벤더가 없습니다." />
+        <EmptyNote message="등록된 수출자가 없습니다." />
       ) : (
         <Card className="divide-y divide-line">
           {vendors.map((v) => (
-            <div key={v.id} className="flex items-center justify-between gap-3 px-5 py-4">
+            <div key={v.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
               <div className="min-w-0">
-                <p className="text-sm font-semibold">
-                  {v.name}
-                  <span className="ml-2 text-xs font-normal text-faint">{v.category}</span>
-                </p>
-                <p className="mt-0.5 font-mono text-xs text-faint">{shortAddress(v.walletAddress, 6)}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-semibold text-ink">{v.name}</p>
+                  <span className="rounded-badge border border-line bg-raised px-2 py-0.5 text-xs font-medium text-mute">
+                    {v.category}
+                  </span>
+                </div>
+                <p className="mt-1 font-mono text-xs text-faint">{shortAddress(v.walletAddress, 6)}</p>
               </div>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  v.allowlisted ? 'bg-accent/15 text-accent' : 'bg-faint/20 text-mute'
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                  v.allowlisted
+                    ? 'border-accent/25 bg-accent-soft text-accent'
+                    : 'border-line-strong bg-raised text-mute'
                 }`}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${v.allowlisted ? 'bg-accent' : 'bg-faint'}`} />

@@ -138,7 +138,7 @@ export interface Settlement {
   escrowPda: string | null
   aiReviewBudget: number | null
   aiReviewCost: number
-  aiReceipts: { resource: string; amount: number; txSignature: string }[]
+  aiReceipts: { resource: string; amount: number; txSignature: string | null }[]
 }
 
 export interface BreakdownRow {
